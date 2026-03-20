@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>JARVIS AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            margin: 0;
+            background: radial-gradient(circle, #000000, #020d1f);
+            color: #00f7ff;
+            font-family: Arial;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 60px;
+            font-size: 42px;
+            letter-spacing: 3px;
+        }
+
+        #circle {
+            width: 150px;
+            height: 150px;
+            border: 3px solid #00f7ff;
+            border-radius: 50%;
+            margin: 40px auto;
+            box-shadow: 0 0 25px #00f7ff;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            background: #00f7ff;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        #text {
+            margin-top: 20px;
+            font-size: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>J.A.R.V.I.S</h1>
+<div id="circle"></div>
+
+<button onclick="startJarvis()">Start Jarvis</button>
+<p id="text">Click and speak</p>
+
+<script>
+function speak(text) {
+    let speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "en-US";
+    window.speechSynthesis.speak(speech);
+}
+
+async function getAnswer(question) {
+    // Smart fallback answers (no API needed)
+    if (question.includes("time")) {
+        return "The time is " + new Date().toLocaleTimeString();
+    }
+
+    if (question.includes("youtube")) {
+        window.open("https://youtube.com");
+        return "Opening YouTube";
+    }
+
+    if (question.includes("google") || question.includes("search")) {
+        let q = question.replace("search", "");
+        window.open("https://google.com/search?q=" + q);
+        return "Searching " + q;
+    }
+
+    if (question.includes("hello")) {
+        return "Hello, I am Jarvis. How can I assist you?";
+    }
+
+    // Default intelligent reply
+    return "I understand you said " + question + ". I am learning more features soon.";
+}
+
+function startJarvis() {
+    speak("Jarvis activated");
+
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.continuous = true;
+
+    recognition.onresult = async function(event) {
+        let command = event.results[event.results.length - 1][0].transcript.toLowerCase();
+        document.getElementById("text").innerText = command;
+
+        let reply = await getAnswer(command);
+        speak(reply);
+    };
+
+    recognition.start();
+}
+</script>
+
+</body>
+</html>
