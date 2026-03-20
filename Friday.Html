@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>FRIDAY AI</title>
+</head>
+<body style="text-align:center; font-family:sans-serif; background:black; color:white;">
+
+<h1>🤖 FRIDAY (Auto Start)</h1>
+<p id="status">Starting...</p>
+
+<script>
+function speak(text){
+  let speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "en-US";
+  window.speechSynthesis.speak(speech);
+}
+
+function startFriday(){
+  let recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+  recognition.lang = "en-US";
+
+  recognition.onstart = () => {
+    document.getElementById("status").innerText = "Listening...";
+  };
+
+  recognition.onresult = function(event){
+    let command = event.results[0][0].transcript.toLowerCase();
+    document.getElementById("status").innerText = "You said: " + command;
+
+    if(command.includes("hello")){
+      speak("Hello sir, I am Friday. How can I help you?");
+    }
+    else if(command.includes("time")){
+      let time = new Date().toLocaleTimeString();
+      speak("The time is " + time);
+    }
+    else if(command.includes("open youtube")){
+      speak("Opening YouTube");
+      window.open("https://youtube.com");
+    }
+    else{
+      speak("I am learning. Please try again.");
+    }
+
+    // Restart listening automatically
+    setTimeout(startFriday, 1000);
+  };
+
+  recognition.start();
+}
+
+// AUTO START (1-click experience)
+window.onload = () => {
+  speak("Hello, I am Friday. Listening now.");
+  startFriday();
+};
+</script>
+
+</body>
+</html>
